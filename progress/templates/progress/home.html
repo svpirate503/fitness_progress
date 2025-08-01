@@ -1,0 +1,1319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fitness Tracker - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'spider-red': '#FF0000',
+                        'spider-blue': '#0066FF',
+                        'spider-gold': '#FFD700',
+                        'dark-gray': '#1a1a1a',
+                        'light-gray': '#2d2d2d'
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-slow': 'bounce 2s infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .spider-gradient {
+            background: linear-gradient(135deg, #000000 0%, #1a1a1a 50%, #2d2d2d 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(255, 0, 0, 0.2);
+        }
+        .spider-web {
+            background-image: 
+                radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.1) 2px, transparent 2px),
+                radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.1) 2px, transparent 2px);
+            background-size: 50px 50px;
+        }
+    </style>
+</head>
+<body class="bg-black text-white min-h-screen spider-web">
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-black via-dark-gray to-black border-b border-spider-red/30">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <div class="w-12 h-12 bg-gradient-to-br from-spider-red to-spider-blue rounded-full flex items-center justify-center animate-pulse-slow">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10 2a8 8 0 100 16 8 8 0 000-16zM8 12a2 2 0 114 0 2 2 0 01-4 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-bold bg-gradient-to-r from-white via-spider-red to-spider-blue bg-clip-text text-transparent">
+                            Fitness Tracker
+                        </h1>
+                        <p class="text-gray-400 text-sm">Tu progreso, tu poder</p>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <button onclick="openExerciseModal()" class="px-4 py-2 bg-spider-red hover:bg-red-600 text-white rounded-lg transition-colors duration-300">
+                        Nuevo Ejercicio
+                    </button>
+                    <button onclick="openRetoModal()" class="px-4 py-2 bg-spider-gold hover:bg-yellow-600 text-black rounded-lg transition-colors duration-300">
+                        Nuevo Reto
+                    </button>
+                    <button class="px-4 py-2 border border-spider-blue hover:bg-spider-blue/20 text-spider-blue rounded-lg transition-colors duration-300">
+                        Estadísticas
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Stats Overview -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+            <div class="bg-gradient-to-br from-dark-gray to-light-gray p-6 rounded-xl border border-spider-red/20 card-hover">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm">Total Ejercicios</p>
+                        <p class="text-3xl font-bold text-spider-red">24</p>
+                    </div>
+                    <div class="w-12 h-12 bg-spider-red/20 rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6 text-spider-red" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-gradient-to-br from-dark-gray to-light-gray p-6 rounded-xl border border-spider-blue/20 card-hover">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm">Categorías</p>
+                        <p class="text-3xl font-bold text-spider-blue">{{ categories.count }}</p>
+                    </div>
+                    <div class="w-12 h-12 bg-spider-blue/20 rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6 text-spider-blue" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M7 3a1 1 0 000 2h6a1 1 0 100-2H7zM4 7a1 1 0 011-1h10a1 1 0 110 2H5a1 1 0 01-1-1zM2 11a2 2 0 012-2h12a2 2 0 012 2v4a2 2 0 01-2 2H4a2 2 0 01-2-2v-4z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-gradient-to-br from-dark-gray to-light-gray p-6 rounded-xl border border-spider-gold/20 card-hover">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm">Esta Semana</p>
+                        <p class="text-3xl font-bold text-spider-gold">12</p>
+                    </div>
+                    <div class="w-12 h-12 bg-spider-gold/20 rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6 text-spider-gold" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-gradient-to-br from-dark-gray to-light-gray p-6 rounded-xl border border-white/20 card-hover">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-gray-400 text-sm">Progreso</p>
+                        <p class="text-3xl font-bold text-white">85%</p>
+                    </div>
+                    <div class="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Categories Section -->
+        <div class="mb-8">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-white">Categorías de Ejercicios</h2>
+                <button onclick="openCategoryModal()" class="px-4 py-2 bg-spider-red hover:bg-red-600 text-white rounded-lg transition-colors duration-300 flex items-center space-x-2">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z"/>
+                    </svg>
+                    <span>Nueva Categoría</span>
+                </button>
+            </div>
+
+            {% if categories %}
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {% for category in categories %}
+                <div class="bg-gradient-to-br from-dark-gray to-light-gray rounded-xl p-6 border border-gray-700 card-hover group">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-spider-red to-spider-blue rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300 overflow-hidden">
+                            {% if category.image %}
+                                <img src="{{ category.image.url }}" alt="{{ category.name }}" class="w-full h-full object-cover">
+                            {% else %}
+                                <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            {% endif %}
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs text-gray-400">Ejercicios</span>
+                            <p class="text-lg font-bold text-spider-blue">{{ category.exercises_set.count }}</p>
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-spider-red transition-colors duration-300">
+                        {{ category.name }}
+                    </h3>
+                    
+                    <p class="text-gray-400 text-sm mb-4">
+                        Ejercicios para fortalecer y tonificar
+                    </p>
+                    
+                    <div class="flex space-x-2">
+                        <button data-category-id="{{ category.id }}" data-category-name="{{ category.name }}" onclick="viewExercises(this)" class="flex-1 px-3 py-2 bg-spider-red hover:bg-red-600 text-white text-sm rounded-lg transition-colors duration-300">
+                            Ver Ejercicios
+                        </button>
+                        <button class="px-3 py-2 border border-spider-blue hover:bg-spider-blue/20 text-spider-blue text-sm rounded-lg transition-colors duration-300">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <!-- Empty State -->
+            <div class="bg-gradient-to-br from-dark-gray to-light-gray rounded-xl p-12 text-center border border-gray-700">
+                <div class="w-24 h-24 bg-gradient-to-br from-spider-red to-spider-blue rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce-slow">
+                    <svg class="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                <h3 class="text-2xl font-bold text-white mb-4">No hay categorías aún</h3>
+                <p class="text-gray-400 mb-6">Comienza creando tu primera categoría de ejercicios</p>
+                <button onclick="openCategoryModal()" class="px-6 py-3 bg-spider-red hover:bg-red-600 text-white rounded-lg transition-colors duration-300">
+                    Crear Primera Categoría
+                </button>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Retos Section -->
+        <div class="mb-8">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-white">Mis Retos</h2>
+                <button onclick="openRetoModal()" class="px-4 py-2 bg-spider-gold hover:bg-yellow-600 text-black rounded-lg transition-colors duration-300 flex items-center space-x-2">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z"/>
+                    </svg>
+                    <span>Nuevo Reto</span>
+                </button>
+            </div>
+
+            <div id="retosContainer">
+                <!-- Loading state -->
+                <div id="retosLoading" class="text-center py-8">
+                    <div class="w-12 h-12 bg-gradient-to-br from-spider-gold to-spider-red rounded-full flex items-center justify-center mx-auto mb-4 animate-spin">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10 2a8 8 0 100 16 8 8 0 000-16zM8 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <p class="text-gray-400">Cargando retos...</p>
+                </div>
+                
+                <!-- Retos list will be populated here -->
+                <div id="retosList" class="hidden"></div>
+                
+                <!-- Empty state -->
+                <div id="retosEmpty" class="hidden text-center py-8">
+                    <div class="w-24 h-24 bg-gradient-to-br from-spider-gold to-spider-red rounded-full flex items-center justify-center mx-auto mb-6 animate-bounce-slow">
+                        <svg class="w-12 h-12 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">No hay retos aún</h3>
+                    <p class="text-gray-400 mb-6">Comienza creando tu primer reto de fitness</p>
+                    <button onclick="openRetoModal()" class="px-6 py-3 bg-spider-gold hover:bg-yellow-600 text-black rounded-lg transition-colors duration-300">
+                        Crear Primer Reto
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="bg-gradient-to-br from-dark-gray to-light-gray rounded-xl p-6 border border-gray-700">
+            <h3 class="text-xl font-bold text-white mb-4">Actividad Reciente</h3>
+            <div class="space-y-4">
+                <div class="flex items-center space-x-4 p-4 bg-black/30 rounded-lg">
+                    <div class="w-10 h-10 bg-spider-red/20 rounded-full flex items-center justify-center">
+                        <svg class="w-5 h-5 text-spider-red" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-white font-medium">Ejercicio completado</p>
+                        <p class="text-gray-400 text-sm">Press de banca - 3 series x 12 repeticiones</p>
+                    </div>
+                    <span class="text-gray-400 text-sm">Hace 2 horas</span>
+                </div>
+                
+                <div class="flex items-center space-x-4 p-4 bg-black/30 rounded-lg">
+                    <div class="w-10 h-10 bg-spider-blue/20 rounded-full flex items-center justify-center">
+                        <svg class="w-5 h-5 text-spider-blue" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"/>
+                        </svg>
+                    </div>
+                    <div class="flex-1">
+                        <p class="text-white font-medium">Nuevo récord</p>
+                        <p class="text-gray-400 text-sm">Sentadillas - 100kg x 5 repeticiones</p>
+                    </div>
+                    <span class="text-gray-400 text-sm">Ayer</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-black border-t border-gray-800 mt-12">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex items-center justify-between">
+                <p class="text-gray-400 text-sm">© 2024 Fitness Tracker - Diseñado con ❤️</p>
+                <div class="flex items-center space-x-4">
+                    <button class="text-gray-400 hover:text-spider-red transition-colors duration-300">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"/>
+                            <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"/>
+                        </svg>
+                    </button>
+                    <button class="text-gray-400 hover:text-spider-blue transition-colors duration-300">
+                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal Nueva Categoría -->
+    <div id="categoryModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-gradient-to-br from-dark-gray to-light-gray rounded-xl p-8 max-w-md w-full mx-4 border border-spider-red/30">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl font-bold text-white">Nueva Categoría</h3>
+                <button onclick="closeCategoryModal()" class="text-gray-400 hover:text-white transition-colors duration-300">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <form id="categoryForm" class="space-y-6" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div>
+                    <label for="id_name" class="block text-sm font-medium text-gray-300 mb-2">Nombre de la Categoría</label>
+                    <input type="text" name="name" id="id_name" required 
+                           class="w-full px-4 py-3 bg-black/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-spider-red focus:ring-2 focus:ring-spider-red/20 transition-colors duration-300"
+                           placeholder="Ej: Espalda, Piernas, Pecho...">
+                    <div id="categoryErrors" class="text-red-400 text-sm mt-2 hidden"></div>
+                </div>
+                
+                <div>
+                    <label for="id_image" class="block text-sm font-medium text-gray-300 mb-2">Imagen de la Categoría (Opcional)</label>
+                    <input type="file" name="image" id="id_image" accept="image/*"
+                           class="w-full px-4 py-3 bg-black/50 border border-gray-600 rounded-lg text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-medium file:bg-spider-red file:text-white hover:file:bg-red-600 focus:border-spider-red focus:ring-2 focus:ring-spider-red/20 transition-colors duration-300">
+                    <p class="text-gray-400 text-xs mt-1">Formatos soportados: JPG, PNG, GIF. Tamaño máximo: 5MB</p>
+                </div>
+                
+                <div class="flex space-x-4">
+                    <button type="button" onclick="closeCategoryModal()" 
+                            class="flex-1 px-4 py-3 border border-gray-600 hover:border-gray-500 text-gray-300 hover:text-white rounded-lg transition-colors duration-300">
+                        Cancelar
+                    </button>
+                    <button type="submit" 
+                            class="flex-1 px-4 py-3 bg-spider-red hover:bg-red-600 text-white rounded-lg transition-colors duration-300">
+                        Crear Categoría
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Nuevo Ejercicio -->
+    <div id="exerciseModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-gradient-to-br from-dark-gray to-light-gray rounded-xl p-8 max-w-md w-full mx-4 border border-spider-blue/30">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl font-bold text-white">Nuevo Ejercicio</h3>
+                <button onclick="closeExerciseModal()" class="text-gray-400 hover:text-white transition-colors duration-300">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <form id="exerciseForm" class="space-y-6">
+                {% csrf_token %}
+                <div>
+                    <label for="id_category" class="block text-sm font-medium text-gray-300 mb-2">Categoría</label>
+                    <select name="category" id="id_category" required 
+                            class="w-full px-4 py-3 bg-black/50 border border-gray-600 rounded-lg text-white focus:border-spider-blue focus:ring-2 focus:ring-spider-blue/20 transition-colors duration-300">
+                        <option value="">Selecciona una categoría</option>
+                        {% for category in categories %}
+                        <option value="{{ category.id }}">{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label for="id_exercise_name" class="block text-sm font-medium text-gray-300 mb-2">Nombre del Ejercicio</label>
+                    <input type="text" name="name" id="id_exercise_name" required 
+                           class="w-full px-4 py-3 bg-black/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-spider-blue focus:ring-2 focus:ring-spider-blue/20 transition-colors duration-300"
+                           placeholder="Ej: Press de banca, Sentadillas...">
+                    <div id="exerciseErrors" class="text-red-400 text-sm mt-2 hidden"></div>
+                </div>
+                
+                <div class="flex space-x-4">
+                    <button type="button" onclick="closeExerciseModal()" 
+                            class="flex-1 px-4 py-3 border border-gray-600 hover:border-gray-500 text-gray-300 hover:text-white rounded-lg transition-colors duration-300">
+                        Cancelar
+                    </button>
+                    <button type="submit" 
+                            class="flex-1 px-4 py-3 bg-spider-blue hover:bg-blue-600 text-white rounded-lg transition-colors duration-300">
+                        Crear Ejercicio
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Editar Ejercicio -->
+    <div id="editExerciseModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-gradient-to-br from-dark-gray to-light-gray rounded-xl p-8 max-w-md w-full mx-4 border border-green-400/30">
+            <div class="flex items-center justify-between mb-6">
+                <h3 class="text-2xl font-bold text-white">Editar Ejercicio</h3>
+                <button onclick="closeEditExerciseModal()" class="text-gray-400 hover:text-white transition-colors duration-300">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <form id="editExerciseForm" class="space-y-6">
+                {% csrf_token %}
+                <input type="hidden" id="edit_exercise_id" name="exercise_id">
+                
+                <div>
+                    <label for="edit_exercise_name" class="block text-sm font-medium text-gray-300 mb-2">Nombre del Ejercicio</label>
+                    <input type="text" name="name" id="edit_exercise_name" required 
+                           class="w-full px-4 py-3 bg-black/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-green-400 focus:ring-2 focus:ring-green-400/20 transition-colors duration-300"
+                           placeholder="Ej: Press de banca, Sentadillas...">
+                </div>
+                
+                <div>
+                    <label for="edit_exercise_category" class="block text-sm font-medium text-gray-300 mb-2">Categoría</label>
+                    <select name="category" id="edit_exercise_category" required 
+                            class="w-full px-4 py-3 bg-black/50 border border-gray-600 rounded-lg text-white focus:border-green-400 focus:ring-2 focus:ring-green-400/20 transition-colors duration-300">
+                        <option value="">Selecciona una categoría</option>
+                        {% for category in categories %}
+                        <option value="{{ category.id }}">{{ category.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="flex space-x-4">
+                    <button type="button" onclick="closeEditExerciseModal()" 
+                            class="flex-1 px-4 py-3 border border-gray-600 hover:border-gray-500 text-gray-300 hover:text-white rounded-lg transition-colors duration-300">
+                        Cancelar
+                    </button>
+                    <button type="submit" 
+                            class="flex-1 px-4 py-3 bg-green-500 hover:bg-green-600 text-white rounded-lg transition-colors duration-300">
+                        Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Agregar Serie -->
+    <div id="addSeriesModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-gradient-to-br from-dark-gray to-light-gray rounded-xl p-8 max-w-md w-full mx-4 border border-spider-gold/30">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h3 class="text-2xl font-bold text-white">Agregar Serie</h3>
+                    <p class="text-gray-400 text-sm" id="addSeriesExerciseName">Ejercicio</p>
+                </div>
+                <button onclick="closeAddSeriesModal()" class="text-gray-400 hover:text-white transition-colors duration-300">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <form id="addSeriesForm" class="space-y-6">
+                {% csrf_token %}
+                <input type="hidden" id="add_series_exercise_id" name="exercise_id">
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="add_series_set" class="block text-sm font-medium text-gray-300 mb-2">Sets</label>
+                        <input type="number" name="set" id="add_series_set" required min="1" max="20"
+                               class="w-full px-4 py-3 bg-black/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-spider-gold focus:ring-2 focus:ring-spider-gold/20 transition-colors duration-300"
+                               placeholder="Ej: 3">
+                    </div>
+                    
+                    <div>
+                        <label for="add_series_rep" class="block text-sm font-medium text-gray-300 mb-2">Reps</label>
+                        <input type="number" name="rep" id="add_series_rep" required min="1" max="100"
+                               class="w-full px-4 py-3 bg-black/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-spider-gold focus:ring-2 focus:ring-spider-gold/20 transition-colors duration-300"
+                               placeholder="Ej: 12">
+                    </div>
+                </div>
+                
+                <div class="flex space-x-4">
+                    <button type="button" onclick="closeAddSeriesModal()" 
+                            class="flex-1 px-4 py-3 border border-gray-600 hover:border-gray-500 text-gray-300 hover:text-white rounded-lg transition-colors duration-300">
+                        Cancelar
+                    </button>
+                    <button type="submit" 
+                            class="flex-1 px-4 py-3 bg-spider-gold hover:bg-yellow-600 text-black rounded-lg transition-colors duration-300">
+                        Agregar Serie
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Crear Reto -->
+    <div id="retoModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-gradient-to-br from-dark-gray to-light-gray rounded-xl p-8 max-w-2xl w-full mx-4 border border-spider-gold/30">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h3 class="text-2xl font-bold text-white">Crear Nuevo Reto</h3>
+                    <p class="text-gray-400 text-sm">Define tu objetivo de fitness</p>
+                </div>
+                <button onclick="closeRetoModal()" class="text-gray-400 hover:text-white transition-colors duration-300">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <form id="retoForm" class="space-y-6">
+                {% csrf_token %}
+                
+                <div>
+                    <label for="reto_name" class="block text-sm font-medium text-gray-300 mb-2">Nombre del Reto</label>
+                    <input type="text" name="name" id="reto_name" required 
+                           class="w-full px-4 py-3 bg-black/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-spider-gold focus:ring-2 focus:ring-spider-gold/20 transition-colors duration-300"
+                           placeholder="Ej: 100 Pull-ups en una semana">
+                </div>
+                
+                <div>
+                    <label for="reto_description" class="block text-sm font-medium text-gray-300 mb-2">Descripción</label>
+                    <textarea name="description" id="reto_description" required rows="3"
+                              class="w-full px-4 py-3 bg-black/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-spider-gold focus:ring-2 focus:ring-spider-gold/20 transition-colors duration-300"
+                              placeholder="Describe tu reto y cómo planeas lograrlo..."></textarea>
+                </div>
+                
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="reto_category" class="block text-sm font-medium text-gray-300 mb-2">Categoría</label>
+                        <select name="category" id="reto_category" required 
+                                class="w-full px-4 py-3 bg-black/50 border border-gray-600 rounded-lg text-white focus:border-spider-gold focus:ring-2 focus:ring-spider-gold/20 transition-colors duration-300">
+                            <option value="">Selecciona una categoría</option>
+                            {% for category in retos_categories %}
+                            <option value="{{ category.id }}">{{ category.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label for="reto_goal_reps" class="block text-sm font-medium text-gray-300 mb-2">Meta de Reps</label>
+                        <input type="number" name="goal_reps" id="reto_goal_reps" required min="1" max="10000"
+                               class="w-full px-4 py-3 bg-black/50 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:border-spider-gold focus:ring-2 focus:ring-spider-gold/20 transition-colors duration-300"
+                               placeholder="Ej: 100">
+                    </div>
+                </div>
+                
+                <div class="flex space-x-4">
+                    <button type="button" onclick="closeRetoModal()" 
+                            class="flex-1 px-4 py-3 border border-gray-600 hover:border-gray-500 text-gray-300 hover:text-white rounded-lg transition-colors duration-300">
+                        Cancelar
+                    </button>
+                    <button type="submit" 
+                            class="flex-1 px-4 py-3 bg-spider-gold hover:bg-yellow-600 text-black rounded-lg transition-colors duration-300">
+                        Crear Reto
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Ver Series -->
+    <div id="viewSeriesModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-gradient-to-br from-dark-gray to-light-gray rounded-xl p-8 max-w-2xl w-full mx-4 border border-spider-blue/30">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h3 class="text-2xl font-bold text-white" id="viewSeriesModalTitle">Series del Ejercicio</h3>
+                    <p class="text-gray-400 text-sm" id="viewSeriesModalSubtitle">Historial de series</p>
+                </div>
+                <button onclick="closeViewSeriesModal()" class="text-gray-400 hover:text-white transition-colors duration-300">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div id="seriesContent" class="space-y-4">
+                <!-- Loading state -->
+                <div id="seriesLoading" class="text-center py-8">
+                    <div class="w-12 h-12 bg-gradient-to-br from-spider-blue to-spider-red rounded-full flex items-center justify-center mx-auto mb-4 animate-spin">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10 2a8 8 0 100 16 8 8 0 000-16zM8 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <p class="text-gray-400">Cargando series...</p>
+                </div>
+                
+                <!-- Series list will be populated here -->
+                <div id="seriesList" class="hidden"></div>
+                
+                <!-- Empty state -->
+                <div id="seriesEmpty" class="hidden text-center py-8">
+                    <div class="w-16 h-16 bg-gradient-to-br from-spider-blue to-spider-red rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h4 class="text-xl font-bold text-white mb-2">No hay series registradas</h4>
+                    <p class="text-gray-400 mb-4">Este ejercicio no tiene series registradas aún</p>
+                    <button onclick="closeViewSeriesModal(); addSeries(currentExerciseId, currentExerciseName)" class="px-4 py-2 bg-spider-blue hover:bg-blue-600 text-white rounded-lg transition-colors duration-300">
+                        Agregar Primera Serie
+                    </button>
+                </div>
+            </div>
+            
+            <div class="flex justify-end mt-6">
+                <button onclick="closeViewSeriesModal()" 
+                        class="px-4 py-2 border border-gray-600 hover:border-gray-500 text-gray-300 hover:text-white rounded-lg transition-colors duration-300">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Ver Ejercicios -->
+    <div id="exercisesModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+        <div class="bg-gradient-to-br from-dark-gray to-light-gray rounded-xl p-8 max-w-2xl w-full mx-4 border border-spider-gold/30">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h3 class="text-2xl font-bold text-white" id="exercisesModalTitle">Ejercicios de la Categoría</h3>
+                    <p class="text-gray-400 text-sm" id="exercisesModalSubtitle">Lista de ejercicios disponibles</p>
+                </div>
+                <button onclick="closeExercisesModal()" class="text-gray-400 hover:text-white transition-colors duration-300">
+                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <div id="exercisesContent" class="space-y-4">
+                <!-- Loading state -->
+                <div id="exercisesLoading" class="text-center py-8">
+                    <div class="w-12 h-12 bg-gradient-to-br from-spider-red to-spider-blue rounded-full flex items-center justify-center mx-auto mb-4 animate-spin">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M10 2a8 8 0 100 16 8 8 0 000-16zM8 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <p class="text-gray-400">Cargando ejercicios...</p>
+                </div>
+                
+                <!-- Exercises list will be populated here -->
+                <div id="exercisesList" class="hidden"></div>
+                
+                <!-- Empty state -->
+                <div id="exercisesEmpty" class="hidden text-center py-8">
+                    <div class="w-16 h-16 bg-gradient-to-br from-spider-gold to-spider-red rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-white" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <h4 class="text-xl font-bold text-white mb-2">No hay ejercicios aún</h4>
+                    <p class="text-gray-400 mb-4">Esta categoría no tiene ejercicios registrados</p>
+                    <button onclick="openExerciseModal()" class="px-4 py-2 bg-spider-gold hover:bg-yellow-600 text-black rounded-lg transition-colors duration-300">
+                        Agregar Primer Ejercicio
+                    </button>
+                </div>
+            </div>
+            
+            <div class="flex justify-end mt-6">
+                <button onclick="closeExercisesModal()" 
+                        class="px-4 py-2 border border-gray-600 hover:border-gray-500 text-gray-300 hover:text-white rounded-lg transition-colors duration-300">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed top-4 right-4 bg-gradient-to-r from-spider-red to-spider-blue text-white px-6 py-4 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 z-50">
+        <div class="flex items-center space-x-3">
+            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+            <span id="toastMessage">Mensaje de éxito</span>
+        </div>
+    </div>
+
+    <script>
+        // Modal functions
+        function openCategoryModal() {
+            document.getElementById('categoryModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCategoryModal() {
+            document.getElementById('categoryModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+            document.getElementById('categoryForm').reset();
+            document.getElementById('categoryErrors').classList.add('hidden');
+        }
+
+        function openExerciseModal() {
+            document.getElementById('exerciseModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeExerciseModal() {
+            document.getElementById('exerciseModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+            document.getElementById('exerciseForm').reset();
+            document.getElementById('exerciseErrors').classList.add('hidden');
+        }
+
+        function openExercisesModal() {
+            document.getElementById('exercisesModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeExercisesModal() {
+            document.getElementById('exercisesModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        function viewExercises(button) {
+            const categoryId = button.getAttribute('data-category-id');
+            const categoryName = button.getAttribute('data-category-name');
+            
+            // Update modal title
+            document.getElementById('exercisesModalTitle').textContent = `Ejercicios de ${categoryName}`;
+            document.getElementById('exercisesModalSubtitle').textContent = `Lista de ejercicios en ${categoryName}`;
+            
+            // Show loading state
+            openExercisesModal();
+            document.getElementById('exercisesLoading').classList.remove('hidden');
+            document.getElementById('exercisesList').classList.add('hidden');
+            document.getElementById('exercisesEmpty').classList.add('hidden');
+            
+            // Fetch exercises
+            fetch(`/category/${categoryId}/exercises/`)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('exercisesLoading').classList.add('hidden');
+                    
+                    if (data.success) {
+                        if (data.exercises.length > 0) {
+                            displayExercises(data.exercises);
+                        } else {
+                            document.getElementById('exercisesEmpty').classList.remove('hidden');
+                        }
+                    } else {
+                        showToast('Error al cargar los ejercicios', 'error');
+                        closeExercisesModal();
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('exercisesLoading').classList.add('hidden');
+                    showToast('Error al cargar los ejercicios', 'error');
+                    closeExercisesModal();
+                });
+        }
+
+        function displayExercises(exercises) {
+            const exercisesList = document.getElementById('exercisesList');
+            exercisesList.innerHTML = '';
+            
+            exercises.forEach((exercise, index) => {
+                const lastSeriesInfo = exercise.last_series ? 
+                    `<p class="text-spider-gold text-sm">Último: ${exercise.last_series.set} sets x ${exercise.last_series.rep} reps (${exercise.last_series.date})</p>` : 
+                    '<p class="text-gray-500 text-sm">Sin series registradas</p>';
+                
+                const exerciseCard = document.createElement('div');
+                exerciseCard.className = 'bg-black/30 rounded-lg p-4 border border-gray-700 hover:border-spider-gold/50 transition-colors duration-300';
+                exerciseCard.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-10 h-10 bg-gradient-to-br from-spider-gold to-spider-red rounded-lg flex items-center justify-center">
+                                <span class="text-white font-bold text-sm">${index + 1}</span>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold text-white">${exercise.name}</h4>
+                                ${lastSeriesInfo}
+                            </div>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button onclick="addSeries(${exercise.id}, '${exercise.name}')" class="p-2 text-spider-gold hover:bg-spider-gold/20 rounded-lg transition-colors duration-300" title="Agregar Serie">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z"/>
+                                </svg>
+                            </button>
+                            <button onclick="viewSeries(${exercise.id}, '${exercise.name}')" class="p-2 text-spider-blue hover:bg-spider-blue/20 rounded-lg transition-colors duration-300" title="Ver Series">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                </svg>
+                            </button>
+                            <button onclick="editExercise(${exercise.id})" class="p-2 text-green-400 hover:bg-green-400/20 rounded-lg transition-colors duration-300" title="Editar Ejercicio">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z"/>
+                                </svg>
+                            </button>
+                            <button onclick="deleteExercise(${exercise.id})" class="p-2 text-red-400 hover:bg-red-400/20 rounded-lg transition-colors duration-300" title="Eliminar Ejercicio">
+                                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                    <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/>
+                                    <path d="M4 5a2 2 0 012-2h8a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V5z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                exercisesList.appendChild(exerciseCard);
+            });
+            
+            exercisesList.classList.remove('hidden');
+        }
+
+        // Variables globales para tracking
+        let currentExerciseId = null;
+        let currentExerciseName = null;
+
+        function editExercise(exerciseId) {
+            // Cargar datos del ejercicio
+            fetch(`/exercise/${exerciseId}/edit/`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        document.getElementById('edit_exercise_id').value = data.exercise.id;
+                        document.getElementById('edit_exercise_name').value = data.exercise.name;
+                        document.getElementById('edit_exercise_category').value = data.exercise.category_id;
+                        
+                        document.getElementById('editExerciseModal').classList.remove('hidden');
+                        document.body.style.overflow = 'hidden';
+                    } else {
+                        showToast('Error al cargar el ejercicio', 'error');
+                    }
+                })
+                .catch(error => {
+                    showToast('Error al cargar el ejercicio', 'error');
+                });
+        }
+
+        function closeEditExerciseModal() {
+            document.getElementById('editExerciseModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+            document.getElementById('editExerciseForm').reset();
+        }
+
+        function addSeries(exerciseId, exerciseName) {
+            currentExerciseId = exerciseId;
+            currentExerciseName = exerciseName;
+            
+            document.getElementById('add_series_exercise_id').value = exerciseId;
+            document.getElementById('addSeriesExerciseName').textContent = exerciseName;
+            
+            document.getElementById('addSeriesModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeAddSeriesModal() {
+            document.getElementById('addSeriesModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+            document.getElementById('addSeriesForm').reset();
+        }
+
+        function viewSeries(exerciseId, exerciseName) {
+            currentExerciseId = exerciseId;
+            currentExerciseName = exerciseName;
+            
+            // Update modal title
+            document.getElementById('viewSeriesModalTitle').textContent = `Series de ${exerciseName}`;
+            document.getElementById('viewSeriesModalSubtitle').textContent = `Historial de series de ${exerciseName}`;
+            
+            // Show loading state
+            document.getElementById('viewSeriesModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            document.getElementById('seriesLoading').classList.remove('hidden');
+            document.getElementById('seriesList').classList.add('hidden');
+            document.getElementById('seriesEmpty').classList.add('hidden');
+            
+            // Fetch series
+            fetch(`/exercise/${exerciseId}/series/`)
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('seriesLoading').classList.add('hidden');
+                    
+                    if (data.success) {
+                        if (data.series.length > 0) {
+                            displaySeries(data.series);
+                        } else {
+                            document.getElementById('seriesEmpty').classList.remove('hidden');
+                        }
+                    } else {
+                        showToast('Error al cargar las series', 'error');
+                        closeViewSeriesModal();
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('seriesLoading').classList.add('hidden');
+                    showToast('Error al cargar las series', 'error');
+                    closeViewSeriesModal();
+                });
+        }
+
+        function closeViewSeriesModal() {
+            document.getElementById('viewSeriesModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        }
+
+        function displaySeries(series) {
+            const seriesList = document.getElementById('seriesList');
+            seriesList.innerHTML = '';
+            
+            series.forEach((serie, index) => {
+                const seriesCard = document.createElement('div');
+                seriesCard.className = 'bg-black/30 rounded-lg p-4 border border-gray-700 hover:border-spider-blue/50 transition-colors duration-300';
+                seriesCard.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center space-x-4">
+                            <div class="w-10 h-10 bg-gradient-to-br from-spider-blue to-spider-red rounded-lg flex items-center justify-center">
+                                <span class="text-white font-bold text-sm">${index + 1}</span>
+                            </div>
+                            <div>
+                                <h4 class="text-lg font-semibold text-white">${serie.set} sets x ${serie.rep} reps</h4>
+                                <p class="text-gray-400 text-sm">${serie.created_at}</p>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-spider-gold font-bold text-lg">${serie.set}×${serie.rep}</div>
+                        </div>
+                    </div>
+                `;
+                seriesList.appendChild(seriesCard);
+            });
+            
+            seriesList.classList.remove('hidden');
+        }
+
+        function deleteExercise(exerciseId) {
+            if (confirm('¿Estás seguro de que quieres eliminar este ejercicio? Esta acción no se puede deshacer.')) {
+                // TODO: Implementar eliminación de ejercicios
+                showToast('Función de eliminación próximamente disponible', 'error');
+            }
+        }
+
+        // Retos functions
+        function openRetoModal() {
+            document.getElementById('retoModal').classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeRetoModal() {
+            document.getElementById('retoModal').classList.add('hidden');
+            document.body.style.overflow = 'auto';
+            document.getElementById('retoForm').reset();
+        }
+
+        function loadRetos() {
+            document.getElementById('retosLoading').classList.remove('hidden');
+            document.getElementById('retosList').classList.add('hidden');
+            document.getElementById('retosEmpty').classList.add('hidden');
+            
+            fetch('/retos/')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('retosLoading').classList.add('hidden');
+                    
+                    if (data.success) {
+                        if (data.retos.length > 0) {
+                            displayRetos(data.retos);
+                        } else {
+                            document.getElementById('retosEmpty').classList.remove('hidden');
+                        }
+                    } else {
+                        showToast('Error al cargar los retos', 'error');
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('retosLoading').classList.add('hidden');
+                    showToast('Error al cargar los retos', 'error');
+                });
+        }
+
+        function displayRetos(retos) {
+            const retosList = document.getElementById('retosList');
+            retosList.innerHTML = '';
+            
+            retos.forEach((reto, index) => {
+                const progressPercentage = reto.progress_percentage;
+                const isCompleted = reto.completed;
+                
+                const retoCard = document.createElement('div');
+                retoCard.className = 'bg-gradient-to-br from-dark-gray to-light-gray rounded-xl p-6 border border-gray-700 card-hover group';
+                retoCard.innerHTML = `
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-spider-gold to-spider-red rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                            <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs text-gray-400">Progreso</span>
+                            <p class="text-lg font-bold text-spider-gold">${reto.progress}/${reto.goal_reps}</p>
+                        </div>
+                    </div>
+                    
+                    <h3 class="text-xl font-bold text-white mb-2 group-hover:text-spider-gold transition-colors duration-300">
+                        ${reto.name}
+                    </h3>
+                    
+                    <p class="text-gray-400 text-sm mb-4">
+                        ${reto.description}
+                    </p>
+                    
+                    <!-- Progress Bar -->
+                    <div class="mb-4">
+                        <div class="flex justify-between text-sm text-gray-400 mb-1">
+                            <span>Progreso</span>
+                            <span>${Math.round(progressPercentage)}%</span>
+                        </div>
+                        <div class="w-full bg-black/30 rounded-full h-2">
+                            <div class="bg-gradient-to-r from-spider-gold to-spider-red h-2 rounded-full transition-all duration-300 ${isCompleted ? 'animate-pulse' : ''}" 
+                                 style="width: ${Math.min(progressPercentage, 100)}%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex space-x-2">
+                        <button onclick="addRetoProgress(${reto.id}, '${reto.name}', ${reto.progress}, ${reto.goal_reps})" class="flex-1 px-3 py-2 bg-spider-gold hover:bg-yellow-600 text-black text-sm rounded-lg transition-colors duration-300">
+                            Agregar Reps
+                        </button>
+                        <button onclick="viewRetoProgress(${reto.id}, '${reto.name}')" class="px-3 py-2 border border-spider-blue hover:bg-spider-blue/20 text-spider-blue text-sm rounded-lg transition-colors duration-300">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </button>
+                    </div>
+                    
+                    ${isCompleted ? `
+                    <div class="mt-4 p-3 bg-green-500/20 border border-green-500/30 rounded-lg">
+                        <div class="flex items-center space-x-2">
+                            <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span class="text-green-400 font-medium">¡Reto Completado!</span>
+                        </div>
+                    </div>
+                    ` : ''}
+                `;
+                retosList.appendChild(retoCard);
+            });
+            
+            retosList.classList.remove('hidden');
+        }
+
+        function addRetoProgress(retoId, retoName, currentProgress, goalReps) {
+            const reps = prompt(`¿Cuántas reps hiciste para "${retoName}"?\n\nProgreso actual: ${currentProgress}/${goalReps}`);
+            
+            if (reps === null) return; // User cancelled
+            
+            const repsNum = parseInt(reps);
+            if (isNaN(repsNum) || repsNum < 0) {
+                showToast('Por favor ingresa un número válido', 'error');
+                return;
+            }
+            
+            // Enviar progreso al backend
+            const formData = new FormData();
+            formData.append('reps', repsNum);
+            
+            fetch(`/reto/${retoId}/progress/add/`, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast(`¡Progreso actualizado! ${repsNum} reps agregadas. Nuevo total: ${data.progress.total_progress}/${goalReps}`, 'success');
+                    
+                    if (data.progress.is_completed) {
+                        showToast('¡Felicidades! ¡Has completado el reto! 🎉', 'success');
+                    }
+                    
+                    // Reload retos to show updated progress
+                    setTimeout(() => {
+                        loadRetos();
+                    }, 1000);
+                } else {
+                    showToast(data.error || 'Error al actualizar el progreso', 'error');
+                }
+            })
+            .catch(error => {
+                showToast('Error al actualizar el progreso', 'error');
+            });
+        }
+
+        function viewRetoProgress(retoId, retoName) {
+            // TODO: Implementar modal para vista detallada del progreso del reto
+            showToast(`Vista detallada de "${retoName}" próximamente disponible`, 'error');
+        }
+
+        // Toast notification
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toastMessage');
+            
+            toastMessage.textContent = message;
+            
+            if (type === 'error') {
+                toast.className = 'fixed top-4 right-4 bg-gradient-to-r from-red-600 to-red-800 text-white px-6 py-4 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 z-50';
+            } else {
+                toast.className = 'fixed top-4 right-4 bg-gradient-to-r from-spider-red to-spider-blue text-white px-6 py-4 rounded-lg shadow-lg transform translate-x-full transition-transform duration-300 z-50';
+            }
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-x-full');
+            }, 100);
+            
+            setTimeout(() => {
+                toast.classList.add('translate-x-full');
+            }, 3000);
+        }
+
+        // Form submissions
+        document.getElementById('categoryForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const errorsDiv = document.getElementById('categoryErrors');
+            
+            // Validar tamaño de archivo si se seleccionó una imagen
+            const imageFile = formData.get('image');
+            if (imageFile && imageFile.size > 5 * 1024 * 1024) { // 5MB
+                showToast('La imagen es demasiado grande. Máximo 5MB', 'error');
+                return;
+            }
+            
+            fetch('/create-category/', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('¡Categoría creada exitosamente!');
+                    closeCategoryModal();
+                    // Reload page to show new category
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                } else {
+                    errorsDiv.innerHTML = '';
+                    Object.keys(data.errors).forEach(field => {
+                        data.errors[field].forEach(error => {
+                            errorsDiv.innerHTML += `<div>${error}</div>`;
+                        });
+                    });
+                    errorsDiv.classList.remove('hidden');
+                }
+            })
+            .catch(error => {
+                showToast('Error al crear la categoría', 'error');
+            });
+        });
+
+        document.getElementById('exerciseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const errorsDiv = document.getElementById('exerciseErrors');
+            
+            fetch('/create-exercise/', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('¡Ejercicio creado exitosamente!');
+                    closeExerciseModal();
+                    // Reload page to show new exercise
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                } else {
+                    errorsDiv.innerHTML = '';
+                    Object.keys(data.errors).forEach(field => {
+                        data.errors[field].forEach(error => {
+                            errorsDiv.innerHTML += `<div>${error}</div>`;
+                        });
+                    });
+                    errorsDiv.classList.remove('hidden');
+                }
+            })
+            .catch(error => {
+                showToast('Error al crear el ejercicio', 'error');
+            });
+        });
+
+        // Edit exercise form
+        document.getElementById('editExerciseForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const exerciseId = document.getElementById('edit_exercise_id').value;
+            const formData = new FormData(this);
+            
+            fetch(`/exercise/${exerciseId}/edit/`, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('¡Ejercicio actualizado exitosamente!');
+                    closeEditExerciseModal();
+                    // Reload page to show updated exercise
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                } else {
+                    showToast('Error al actualizar el ejercicio', 'error');
+                }
+            })
+            .catch(error => {
+                showToast('Error al actualizar el ejercicio', 'error');
+            });
+        });
+
+        // Add series form
+        document.getElementById('addSeriesForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const exerciseId = document.getElementById('add_series_exercise_id').value;
+            const formData = new FormData(this);
+            
+            fetch(`/exercise/${exerciseId}/series/create/`, {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('¡Serie agregada exitosamente!');
+                    closeAddSeriesModal();
+                    // Reload page to show updated data
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 1000);
+                } else {
+                    showToast(data.error || 'Error al agregar la serie', 'error');
+                }
+            })
+            .catch(error => {
+                showToast('Error al agregar la serie', 'error');
+            });
+        });
+
+        // Close modals when clicking outside
+        document.getElementById('categoryModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeCategoryModal();
+            }
+        });
+
+        document.getElementById('exerciseModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeExerciseModal();
+            }
+        });
+
+        document.getElementById('exercisesModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeExercisesModal();
+            }
+        });
+
+        document.getElementById('editExerciseModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeEditExerciseModal();
+            }
+        });
+
+        document.getElementById('addSeriesModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeAddSeriesModal();
+            }
+        });
+
+        document.getElementById('viewSeriesModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeViewSeriesModal();
+            }
+        });
+
+        document.getElementById('retoModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeRetoModal();
+            }
+        });
+
+        // Reto form submission
+        document.getElementById('retoForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            
+            fetch('/create-reto/', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    showToast('¡Reto creado exitosamente!');
+                    closeRetoModal();
+                    // Reload retos to show new reto
+                    setTimeout(() => {
+                        loadRetos();
+                    }, 1000);
+                } else {
+                    showToast(data.error || 'Error al crear el reto', 'error');
+                }
+            })
+            .catch(error => {
+                showToast('Error al crear el reto', 'error');
+            });
+        });
+
+        // Load retos when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadRetos();
+        });
+    </script>
+</body>
+</html>
